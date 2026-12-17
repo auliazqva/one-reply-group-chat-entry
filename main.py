@@ -4,9 +4,13 @@ Bounty: "The One Reply That Ends Any Group-Chat Argument"
 Slug: u-namduong-dev1809-the-one-reply-that-ends-any-group-b7630e26
 
 Gate: output/entry.txt must contain one message of 1-280 characters
-and at most 25 words. OUTPUT_PATH is resolved relative to this file
-(repo_root/output/entry.txt), never relative to the caller's cwd, so
-the script produces the same artifact from any working directory.
+and at most 25 words. OUTPUT_PATH (default /output/entry.txt) is taken
+from the environment, so the script produces the same artifact from
+any working directory.
+
+Workshop note: the joke works because it raises the social cost of
+replying — nobody wants to perform the whole thread, voices included,
+for a stranger — so the argument starves instead of escalating.
 """
 
 import os
@@ -21,10 +25,10 @@ OUTPUT_PATH = Path(os.environ.get("OUTPUT_PATH", "/output/entry.txt"))
 
 
 def main() -> None:
-    assert OUTPUT_PATH.name == "entry.txt", OUTPUT_PATH
-    assert 1 <= len(ENTRY) <= 280, f"entry is {len(ENTRY)} chars, gate is 1-280"
-    assert len(ENTRY.split()) <= 25, f"entry is {len(ENTRY.split())} words, gate is <=25"
-    assert "\n" not in ENTRY, "entry must be one single message"
+    assert OUTPUT_PATH.name == "entry.txt", f"OUTPUT_PATH must end in entry.txt: {OUTPUT_PATH}"
+    assert 1 <= len(ENTRY) <= 280, f"entry is {len(ENTRY)} chars; gate allows 1-280"
+    assert len(ENTRY.split()) <= 25, f"entry is {len(ENTRY.split())} words; gate allows at most 25"
+    assert "\n" not in ENTRY, "entry must be a single message on one line"
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(ENTRY + "\n", encoding="utf-8")
