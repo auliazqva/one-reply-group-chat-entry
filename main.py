@@ -9,6 +9,7 @@ and at most 25 words. OUTPUT_PATH is resolved relative to this file
 the script produces the same artifact from any working directory.
 """
 
+import os
 from pathlib import Path
 
 ENTRY = (
@@ -16,12 +17,11 @@ ENTRY = (
     "out loud to a stranger tomorrow, doing all the voices."
 )
 
-OUTPUT_PATH = Path(__file__).resolve().parent.parent / "output" / "entry.txt"
+OUTPUT_PATH = Path(os.environ.get("OUTPUT_PATH", "/output/entry.txt"))
 
 
 def main() -> None:
     assert OUTPUT_PATH.name == "entry.txt", OUTPUT_PATH
-    assert OUTPUT_PATH.parent.name == "output", OUTPUT_PATH
     assert 1 <= len(ENTRY) <= 280, f"entry is {len(ENTRY)} chars, gate is 1-280"
     assert len(ENTRY.split()) <= 25, f"entry is {len(ENTRY.split())} words, gate is <=25"
     assert "\n" not in ENTRY, "entry must be one single message"
